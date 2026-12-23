@@ -1,30 +1,30 @@
 class Reportage < Formula
   desc "Explicit, runtime-agnostic, coverage-aware E2E scenario runner"
   homepage "https://github.com/tooppoo/reportage"
-  version "0.0.8"
+  version "0.0.10"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
       url "https://github.com/tooppoo/reportage/releases/download/#{version}/reportage_#{version}_Darwin_arm64.tar.gz"
-      sha256 "05a67a462d4132e36e9a08ade913d24cf7bca5bc4415b3d3d74838eff8bac91e"
+      sha256 "a672d96dfd0a130ed89afd794c02ca21a123a7497099aefae484175bd1555fa6"
     end
 
     on_intel do
       url "https://github.com/tooppoo/reportage/releases/download/#{version}/reportage_#{version}_Darwin_x86_64.tar.gz"
-      sha256 "da1db01b1a283a980e4cb605a12264babb9014493f1f96488a8b4c71f9bc3ec6"
+      sha256 "0cea7676252945930ceccc5cf977665b90034ffc08ff144f7fc58a5663627e14"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/tooppoo/reportage/releases/download/#{version}/reportage_#{version}_Linux_aarch64.tar.gz"
-      sha256 "68f4714a6055d49a7a1713cd18c2595e43daff75675c08424e309cd581d29f8f"
+      sha256 "c6693b29499ad41fe5d507c542becdd533459eaf5e35c2b49b433207923ee177"
     end
 
     on_intel do
       url "https://github.com/tooppoo/reportage/releases/download/#{version}/reportage_#{version}_Linux_x86_64.tar.gz"
-      sha256 "ec917f25b3cfbed40f444b641b48461dd936f4903def6e25aa741fc6f4d4a2cd"
+      sha256 "8fdf6921447d044ebd14c20fd2564f09e581ab5330de19952bcd9958f08cf146"
     end
   end
 
