@@ -33,21 +33,15 @@ jobs:
         include:
           - runner: macos-latest
             expected_machine: arm64
-            audit_except: ""
           - runner: macos-15-intel
             expected_machine: x86_64
-            audit_except: ""
-          # macではパスするのに、Linuxだけ失敗するため、暫定的にversionを除外
           - runner: ubuntu-24.04
             expected_machine: x86_64
-            audit_except: "version"
           - runner: ubuntu-24.04-arm
             expected_machine: aarch64
-            audit_except: "version"
 
     env:
       FORMULA: ${{ inputs.formula }}
-      AUDIT_EXCEPT: ${{ matrix.audit_except }}
 
     steps:
       - name: Checkout tap repository
@@ -101,11 +95,9 @@ jobs:
           set -eux
           brew info --formula "tooppoo/tap-catalog/${FORMULA}"
 
-          if [ -n "${AUDIT_EXCEPT}" ]; then
-            brew audit --online --strict "--except=${AUDIT_EXCEPT}" --formula "tooppoo/tap-catalog/${FORMULA}"
-          else
-            brew audit --online --strict --formula "tooppoo/tap-catalog/${FORMULA}"
-          fi
+          # The explicit version is required by the generated URL templates.
+          # Verify version consistency separately after installation.
+          brew audit --online --strict --except=version --formula "tooppoo/tap-catalog/${FORMULA}"
 
       - name: Install from local tap
         run: |
@@ -116,7 +108,7 @@ jobs:
         run: |
           set -eux
           which "${FORMULA}"
-          "${FORMULA}" --version
+          bash scripts/verify-formula-version.sh "tooppoo/tap-catalog/${FORMULA}" "${FORMULA}"
           brew list "${FORMULA}"
           brew linkage "${FORMULA}" || true
 
@@ -165,7 +157,7 @@ jobs:
             changed="$(git -C "${GITHUB_WORKSPACE}" diff --name-only "origin/${BASE_REF}...HEAD")"
 
             case "${changed}" in
-              *.github/workflows/reusable-formula-ci.yml*) ;;
+              *.github/workflows/reusable-formula-ci.yml*|*scripts/verify-formula-version.sh*) ;;
               *) sweep=no ;;
             esac
           fi
@@ -193,15 +185,8 @@ jobs:
 
             brew info --formula "${formula}"
 
-            # Audited exactly like the current formula, AUDIT_EXCEPT included:
-            # the archive is a copy of a formula that passed this same audit when
-            # it was current, so any divergence here would fail for reasons that
-            # have nothing to do with the archive being an archive.
-            if [ -n "${AUDIT_EXCEPT}" ]; then
-              brew audit --online --strict "--except=${AUDIT_EXCEPT}" --formula "${formula}"
-            else
-              brew audit --online --strict --formula "${formula}"
-            fi
+            # Apply the same audit policy to current and archived formulae.
+            brew audit --online --strict --except=version --formula "${formula}"
 
             brew install "${formula}"
 
@@ -219,7 +204,7 @@ jobs:
             # Installed on its own, a keg-only versioned formula is still linked,
             # so the pinned version has to be the one on PATH.
             command -v "${FORMULA}"
-            "${FORMULA}" --version
+            bash scripts/verify-formula-version.sh "${formula}" "${FORMULA}"
             brew test "${formula}"
 
             brew uninstall "${archive}"
